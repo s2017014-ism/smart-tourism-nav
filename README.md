@@ -83,6 +83,9 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
+> ⚠️ 請使用 **Python 3.11–3.14**。OR-Tools 9.x 尚未支援 Python 3.15；
+> Windows／macOS／Linux 啟動器會自動選用 3.14／3.13／3.12（若有安裝）。
+
 * 第一次啟動會用 OSMnx 下載澳門路網（約 30~90 秒），並存成
   `backend/data/cache/macau_walk.graphml`，之後啟動秒開、也可離線。
 * API 文件：<http://127.0.0.1:8000/docs>

@@ -24,6 +24,6 @@ numpy>=1.26
 scikit-learn>=1.5
 
 # ---- Phase 2+：需要時再解除註解 ----
-ortools>=9.10          # 多景點行程排序 (TTDP / OPTW)
+ortools>=9.10,<10      # 多景點行程排序 (TTDP / OPTW)；10.x 的 API 尚未相容
 rasterio>=1.3         # DEM 高程、坡度計算（Phase 4）
 # openai>=1.40         # LLM 意圖解析（任何 OpenAI 相容 API 皆可）

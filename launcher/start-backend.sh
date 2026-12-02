@@ -12,14 +12,36 @@ echo "  Smart Tourism Navigation - Backend Launcher"
 echo "============================================================"
 echo
 
-if ! command -v python3 >/dev/null 2>&1; then
-  echo "[ERROR] python3 not found. Please install Python 3.11+ first."
+# Pick a Python compatible with OR-Tools 9.x (3.11-3.14)
+PYBIN=""
+for c in python3.14 python3.13 python3.12 python3.11; do
+  if command -v "$c" >/dev/null 2>&1; then PYBIN="$c"; break; fi
+done
+if [ -z "$PYBIN" ] && command -v python3 >/dev/null 2>&1; then
+  PYBIN=python3
+fi
+if [ -z "$PYBIN" ]; then
+  echo "[ERROR] python3 not found. Please install Python 3.12 or 3.13 first."
   exit 1
+fi
+
+if ! "$PYBIN" -c 'import sys; sys.exit(0 if sys.version_info < (3,15) else 1)' >/dev/null 2>&1; then
+  echo "[ERROR] Python 3.15+ is not supported by OR-Tools 9.x."
+  echo "Please install Python 3.12 or 3.13, then run this launcher again."
+  exit 1
+fi
+
+# Recreate an incompatible existing venv (3.15 / OR-Tools 10)
+if [ -x "$PY" ]; then
+  if ! "$PY" -c "import sys, ortools; sys.exit(0 if sys.version_info < (3,15) and str(getattr(ortools,'__version__','0')).split('.')[0] != '10' else 1)" >/dev/null 2>&1; then
+    echo "[WARN] Existing environment is incompatible. Recreating..."
+    rm -rf "$VENV"
+  fi
 fi
 
 if [ ! -x "$PY" ]; then
   echo "[1/3] First run: creating Python environment..."
-  python3 -m venv "$VENV"
+  "$PYBIN" -m venv "$VENV"
   echo "[2/3] Installing packages (needs internet, may take several minutes)..."
   "$PY" -m pip install --upgrade pip
   "$PY" -m pip install -r "$BACKEND/requirements.txt"
